@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Plus, X } from 'lucide-react'
 import Toast from './Toast'
+import { TOKEN_KEY, clearAuth } from '../services/storage'
+import { appUrl } from '../utils/basePath'
 
 export default function ServerForm({ server, onSubmit, onClose }) {
   const [name, setName] = useState('')
@@ -23,11 +25,11 @@ export default function ServerForm({ server, onSubmit, onClose }) {
       setLoading(true)
       try {
         // Check if token exists before making request
-        const token = localStorage.getItem('token')
+        const token = localStorage.getItem(TOKEN_KEY)
         if (!token) {
           setError('Session expired. Please login again.')
           setTimeout(() => {
-            window.location.href = '/login'
+            window.location.href = appUrl('/login')
           }, 2000)
           return
         }
@@ -44,12 +46,12 @@ export default function ServerForm({ server, onSubmit, onClose }) {
         }
         
         // Double check token before request
-        const tokenCheck = localStorage.getItem('token')
+        const tokenCheck = localStorage.getItem(TOKEN_KEY)
         if (!tokenCheck) {
           setError('Token lost. Please login again.')
           setLoading(false)
           setTimeout(() => {
-            window.location.href = '/login'
+            window.location.href = appUrl('/login')
           }, 2000)
           return
         }
@@ -92,24 +94,24 @@ export default function ServerForm({ server, onSubmit, onClose }) {
           console.error('🔐 Auth error details:', detail)
           
           // Check if token exists
-          const currentToken = localStorage.getItem('token')
+          const currentToken = localStorage.getItem(TOKEN_KEY)
           if (!currentToken) {
             setError('Session expired. Please login again. Redirecting in 3 seconds...')
             setTimeout(() => {
-              localStorage.clear()
-              window.location.href = '/login'
+              clearAuth()
+              window.location.href = appUrl('/login')
             }, 3000)
           } else if (detail.includes('expired') || detail.includes('Invalid')) {
             setError('Token expired or invalid. Please login again. Redirecting in 3 seconds...')
             setTimeout(() => {
-              localStorage.clear()
-              window.location.href = '/login'
+              clearAuth()
+              window.location.href = appUrl('/login')
             }, 3000)
           } else if (detail.includes('missing token')) {
             setError('Token not found. Please login again. Redirecting in 3 seconds...')
             setTimeout(() => {
-              localStorage.clear()
-              window.location.href = '/login'
+              clearAuth()
+              window.location.href = appUrl('/login')
             }, 3000)
           } else {
             setError(`Authentication error: ${detail}. Please try logging in again.`)

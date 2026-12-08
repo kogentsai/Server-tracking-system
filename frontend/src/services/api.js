@@ -3,7 +3,7 @@
 // const api = axios.create({ baseURL: '/api' })
 
 // api.interceptors.request.use((config) => {
-//   const token = localStorage.getItem('token')
+//   const token = localStorage.getItem(TOKEN_KEY)
 //   if (token) config.headers.Authorization = `Bearer ${token}`
 //   return config
 // })
@@ -34,8 +34,10 @@
 
 // export default api
 import axios from 'axios'
+import { TOKEN_KEY, USER_KEY } from './storage'
+import { appUrl, currentAppPath } from '../utils/basePath'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || appUrl('/api')).replace(/\/+$/, '')
 
 // Backend URL (FastAPI)
 const api = axios.create({
@@ -53,7 +55,7 @@ api.interceptors.request.use(
     
     // For all other endpoints, add token if available
     if (!isLogin) {
-      const token = localStorage.getItem('token')
+      const token = localStorage.getItem(TOKEN_KEY)
       console.log('Request interceptor:', {
         url: config.url,
         method: config.method,
@@ -73,8 +75,8 @@ api.interceptors.request.use(
         console.error('No token found in localStorage for protected request:', config.method?.toUpperCase(), config.url)
         console.error('Tip: Make sure you are logged in. Token should be in localStorage.')
         console.error('Current localStorage:', {
-          token: localStorage.getItem('token'),
-          user: localStorage.getItem('user')
+          token: localStorage.getItem(TOKEN_KEY),
+          user: localStorage.getItem(USER_KEY)
         })
       }
     }
@@ -91,7 +93,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      const isLoginPage = window.location.pathname === '/login'
+      const isLoginPage = currentAppPath() === '/login'
       const isPublicGet = (error.config?.url?.includes('/servers/') && error.config?.method === 'get') ||
                           (error.config?.url?.includes('/logs/') && error.config?.method === 'get')
       
@@ -107,7 +109,7 @@ api.interceptors.response.use(
         detail: errorDetail,
         currentPath: window.location.pathname,
         isFormSubmission: isFormSubmission,
-        hasToken: !!localStorage.getItem('token')
+        hasToken: !!localStorage.getItem(TOKEN_KEY)
       })
       
       // IMPORTANT: For form submissions, NEVER redirect automatically
@@ -120,14 +122,14 @@ api.interceptors.response.use(
       }
       
       // Only redirect for non-form 401s on protected routes
-      const isProtectedRoute = ['/dashboard', '/reports'].includes(window.location.pathname)
+      const isProtectedRoute = ['/dashboard', '/reports'].includes(currentAppPath())
       if (!isLoginPage && !isPublicGet && isProtectedRoute && !isFormSubmission) {
         console.error('Will redirect to login in 3 seconds (not a form submission)')
         // Don't clear token immediately - let user see the error first
         setTimeout(() => {
-          localStorage.removeItem('token')
-          localStorage.removeItem('user')
-          window.location.href = '/login'
+          localStorage.removeItem(TOKEN_KEY)
+          localStorage.removeItem(USER_KEY)
+          window.location.href = appUrl('/login')
         }, 3000)
       }
     }

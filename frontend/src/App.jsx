@@ -5,11 +5,12 @@ import Dashboard from './pages/Dashboard'
 import ViewerDashboard from './pages/ViewerDashboard'
 import Reports from './pages/Reports'
 import ProtectedRoute from './components/ProtectedRoute'
+import { BASE_PATH } from './utils/basePath'
 
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={BASE_PATH || undefined}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={

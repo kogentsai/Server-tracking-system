@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings
 from pathlib import Path
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +13,11 @@ _env_path_str = str(_env_path.resolve())
 class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+asyncpg://postgres:password@localhost/server_monitor"
-    
+    # Optional Postgres schema, used when the monitor shares a database with another app
+    database_schema: str = ""
+    db_pool_size: int = 5
+    db_max_overflow: int = 10
+
     # JWT - reads from SECRET_KEY in .env
     secret_key: str = "your-secret-key-change-in-production"
     algorithm: str = "HS256"
@@ -42,6 +47,8 @@ class Settings(BaseSettings):
     class Config:
         env_file = _env_path_str
         env_file_encoding = "utf-8"
+        # e.g. MONITOR_ when hosted inside another app, so MONITOR_SECRET_KEY is read instead of SECRET_KEY
+        env_prefix = os.getenv("MONITOR_ENV_PREFIX", "")
         case_sensitive = False
         extra = "ignore"
 

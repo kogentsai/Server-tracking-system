@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { appUrl } from '../utils/basePath'
 
 export function useWebSocket() {
   const [statuses, setStatuses] = useState([])
@@ -7,7 +8,7 @@ export function useWebSocket() {
 
   const connect = useCallback(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    ws.current = new WebSocket(`${protocol}//${window.location.host}/ws/status`)
+    ws.current = new WebSocket(`${protocol}//${window.location.host}${appUrl('/ws/status')}`)
 
     ws.current.onopen = () => setConnected(true)
     ws.current.onclose = () => {

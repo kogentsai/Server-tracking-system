@@ -5,6 +5,7 @@ import { BarChart3 } from 'lucide-react'
 import Toast from '../components/Toast'
 import { useAuth } from '../context/AuthContext'
 import { authApi } from '../services/api'
+import { TOKEN_KEY, USER_KEY } from '../services/storage'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -16,16 +17,16 @@ export default function Login() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    const userStr = localStorage.getItem('user')
+    const token = localStorage.getItem(TOKEN_KEY)
+    const userStr = localStorage.getItem(USER_KEY)
     if (token && userStr) {
       try {
         const userData = JSON.parse(userStr)
         const targetPath = userData.role === 'admin' ? '/dashboard' : '/view'
         navigate(targetPath, { replace: true })
       } catch {
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
+        localStorage.removeItem(TOKEN_KEY)
+        localStorage.removeItem(USER_KEY)
       }
     }
   }, [navigate])
@@ -39,8 +40,8 @@ export default function Login() {
       const payload = JSON.parse(atob(data.access_token.split('.')[1]))
       const userData = { id: payload.sub, email, role: payload.role }
 
-      localStorage.setItem('token', data.access_token)
-      localStorage.setItem('user', JSON.stringify(userData))
+      localStorage.setItem(TOKEN_KEY, data.access_token)
+      localStorage.setItem(USER_KEY, JSON.stringify(userData))
       login(data.access_token, userData)
 
       setToast({ message: `Welcome back, ${email}! Redirecting...`, type: 'success' })

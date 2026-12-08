@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { TOKEN_KEY, USER_KEY } from '../services/storage'
 
 export default function ProtectedRoute({ children, adminOnly }) {
   const { loading } = useAuth()
@@ -10,8 +11,8 @@ export default function ProtectedRoute({ children, adminOnly }) {
   }
 
   // Check localStorage DIRECTLY (most reliable, no state dependency)
-  const storedToken = localStorage.getItem('token')
-  const storedUserStr = localStorage.getItem('user')
+  const storedToken = localStorage.getItem(TOKEN_KEY)
+  const storedUserStr = localStorage.getItem(USER_KEY)
   
   if (!storedToken || !storedUserStr) {
     console.log('❌ No token/user in localStorage, redirecting to login')
@@ -23,8 +24,8 @@ export default function ProtectedRoute({ children, adminOnly }) {
     storedUser = JSON.parse(storedUserStr)
   } catch (e) {
     console.error('Failed to parse user:', e)
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
     return <Navigate to="/login" replace />
   }
 

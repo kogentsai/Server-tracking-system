@@ -74,6 +74,11 @@ async def health():
     return {"status": "ok"}
 
 
+@app.get("/status")
+async def status():
+    return {"status": "ok", "service": "backend"}
+
+
 @app.get("/", include_in_schema=False)
 async def root():
     if FRONTEND_INDEX.exists():
@@ -125,7 +130,7 @@ async def serve_spa(full_path: str):
     if not FRONTEND_INDEX.exists():
         raise HTTPException(status_code=404, detail="Not Found")
 
-    if full_path.startswith(("api", "ws", "debug", "health")):
+    if full_path.startswith(("api", "ws", "debug", "health", "status")):
         raise HTTPException(status_code=404, detail="Not Found")
 
     requested_path = (FRONTEND_DIST / full_path).resolve()

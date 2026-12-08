@@ -5,14 +5,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const devApiTarget = env.VITE_DEV_API_TARGET || 'http://localhost:9000'
   const devWsTarget = env.VITE_DEV_WS_TARGET || 'ws://localhost:9000'
+  // '/monitor/' when served inside Internal System, '/' when standalone
+  const base = env.VITE_BUILD_BASE || '/'
+  const prefix = base.replace(/\/+$/, '')
 
   return {
+    base,
     plugins: [react()],
     server: {
       port: 5173,
       proxy: {
-        '/api': devApiTarget,
-        '/ws': {
+        [`${prefix}/api`]: devApiTarget,
+        [`${prefix}/ws`]: {
           target: devWsTarget,
           ws: true
         }

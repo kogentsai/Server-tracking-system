@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import { TOKEN_KEY, USER_KEY } from '../services/storage'
 
 const AuthContext = createContext(null)
 
@@ -11,8 +12,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     // Initialize from localStorage on mount
     const initAuth = () => {
-      const token = localStorage.getItem('token')
-      const userStr = localStorage.getItem('user')
+      const token = localStorage.getItem(TOKEN_KEY)
+      const userStr = localStorage.getItem(USER_KEY)
       if (token && userStr) {
         try {
           const user = JSON.parse(userStr)
@@ -20,8 +21,8 @@ export function AuthProvider({ children }) {
           console.log('✅ Auth initialized from localStorage')
         } catch (err) {
           console.error('Failed to parse user from localStorage:', err)
-          localStorage.removeItem('token')
-          localStorage.removeItem('user')
+          localStorage.removeItem(TOKEN_KEY)
+          localStorage.removeItem(USER_KEY)
         }
       }
       setLoading(false)
@@ -31,8 +32,8 @@ export function AuthProvider({ children }) {
     // Listen for storage changes (when login updates localStorage)
     const handleStorageChange = (e) => {
       if (e.key === 'token' || e.key === 'user') {
-        const token = localStorage.getItem('token')
-        const userStr = localStorage.getItem('user')
+        const token = localStorage.getItem(TOKEN_KEY)
+        const userStr = localStorage.getItem(USER_KEY)
         if (token && userStr) {
           try {
             const user = JSON.parse(userStr)
@@ -49,8 +50,8 @@ export function AuthProvider({ children }) {
 
   const login = (token, user) => {
     // Update localStorage first (most reliable)
-    localStorage.setItem('token', token)
-    localStorage.setItem('user', JSON.stringify(user))
+    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(USER_KEY, JSON.stringify(user))
     // Update state synchronously - this triggers re-render
     setState({ 
       token, 
@@ -65,8 +66,8 @@ export function AuthProvider({ children }) {
   }
 
   const logout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
     setState({ user: null, token: null, isAuthenticated: false })
   }
 
